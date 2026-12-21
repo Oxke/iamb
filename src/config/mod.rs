@@ -759,6 +759,9 @@ pub enum UserDisplayStyle {
     // it can wind up being the Matrix username if there are display name collisions in the room,
     // in order to avoid any confusion.
     DisplayName,
+
+    // both: Ada Lovelace <@user:example.com>
+    DisplayUserName
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq)]
@@ -1988,6 +1991,10 @@ impl ApplicationSettings {
             (None, UserDisplayStyle::DisplayName) => {
                 display_name.unwrap_or(Cow::Borrowed(user_id.as_str()))
             },
+            (None, UserDisplayStyle::DisplayUserName) => match display_name {
+                Some(dn) => Cow::Owned(format!("{} <{}>", dn, user_id.as_str())),
+                None => Cow::Borrowed(user_id.as_str())
+            },
         };
 
         Span::styled(name, style)
@@ -2238,6 +2245,10 @@ time_format = "%"
         let res: Tunables =
             serde_json::from_str("{\"username_display\": \"displayname\"}").unwrap();
         assert_eq!(res.username_display, Some(UserDisplayStyle::DisplayName));
+
+        let res: Tunables =
+            serde_json::from_str("{\"username_display\": \"displayusername\"}").unwrap();
+        assert_eq!(res.username_display, Some(UserDisplayStyle::DisplayUserName));
     }
 
     #[test]
